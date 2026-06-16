@@ -1,0 +1,15 @@
+controller:
+  image: your-dockerhub/kubedefend-controller:latest
+  anomalyThreshold: 0.7
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+falco:
+  enabled: true
+  ebpf:
+    enabled: true

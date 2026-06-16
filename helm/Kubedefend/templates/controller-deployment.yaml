@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubedefend.fullname" . }}-controller
+  namespace: kubedefend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "kubedefend.name" . }}-controller
+  template:
+    metadata:
+      labels:
+        app: {{ include "kubedefend.name" . }}-controller
+    spec:
+      serviceAccountName: kubedefend-controller
+      containers:
+      - name: controller
+        image: {{ .Values.controller.image }}
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ANOMALY_THRESHOLD
+          value: {{ .Values.controller.anomalyThreshold | quote }}
+        resources:
+{{ toYaml .Values.controller.resources | indent 10 }}

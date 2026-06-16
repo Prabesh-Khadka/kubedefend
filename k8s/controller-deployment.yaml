@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubedefend-controller
+  namespace: kubedefend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubedefend-controller
+  template:
+    metadata:
+      labels:
+        app: kubedefend-controller
+    spec:
+      serviceAccountName: kubedefend-controller
+      containers:
+      - name: controller
+        image: your-dockerhub/kubedefend-controller:latest   # Replace with your image
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        env:
+        - name: ANOMALY_THRESHOLD
+          value: "0.7"
+        - name: MODEL_PATH
+          value: "/app/model.pkl"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"

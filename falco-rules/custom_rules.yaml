@@ -1,0 +1,61 @@
+# Custom Falco rules for KubeDefend
+- rule: Detect Crypto Mining Behavior
+  desc: Detect renamed cryptominer or typical mining processes
+  condition: >
+    (proc.name contains "miner" or
+     proc.name contains "xmrig" or
+     proc.name contains "crypto_run" or
+     proc.cmdline contains "stratum" or
+     proc.cmdline contains "cryptonight")
+  output: "Crypto mining detected (proc=%proc.name cmdline=%proc.cmdline container=%container.id)"
+  priority: CRITICAL
+  tags: [process, mining]
+
+- rule: Detect Reverse Shell
+  desc: Detect netcat or bash reverse shell
+  condition: >
+    (proc.name = "nc" and proc.cmdline contains "-e") or
+    (proc.name = "bash" and proc.cmdline contains ">/dev/tcp/")
+  output: "Reverse shell attempt (proc=%proc.name cmdline=%proc.cmdline)"
+  priority: CRITICAL
+  tags: [network, shell]
+
+- rule: Detect Privilege Escalation via Sudo
+  desc: Detect sudo execution inside container
+  condition: >
+    proc.name = "sudo" and container.id != host
+  output: "Privilege escalation via sudo (user=%user.name cmdline=%proc.cmdline)"
+  priority: HIGH
+  tags: [process, privesc]
+
+- rule: Detect Kubectl Exec into Pod
+  desc: Detect when someone execs into a pod
+  condition: >
+    (k8s.ns.name != "kube-system" and
+     fd.name contains "kubectl" and
+     proc.cmdline contains "exec" and
+     proc.cmdline contains "-it")
+  output: "Kubectl exec detected in namespace %k8s.ns.name (command=%proc.cmdline)"
+  priority: WARNING
+  tags: [k8s, exec]
+
+- rule: Detect Mount of Docker Socket
+  desc: Detect attempt to mount /var/run/docker.sock (container escape)
+  condition: >
+    evt.type = "mount" and
+    (fd.name contains "/var/run/docker.sock" or
+     fd.name contains "/run/docker.sock")
+  output: "Docker socket mount detected (container=%container.id)"
+  priority: CRITICAL
+  tags: [container_escape]
+
+- rule: Detect Unusual Outbound Connections
+  desc: Detect connection to known malicious IPs or unusual ports
+  condition: >
+    evt.type = "connect" and
+    (fd.rip = "185.130.5.253" or
+     fd.rport = "4444" or
+     fd.rport = "1337")
+  output: "Suspicious outbound connection (rip=%fd.rip rport=%fd.rport)"
+  priority: HIGH
+  tags: [network]

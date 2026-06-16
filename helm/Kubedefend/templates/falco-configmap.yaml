@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-custom-rules
+  namespace: kubedefend
+data:
+  custom_rules.yaml: |
+{{ .Files.Get "files/custom_rules.yaml" | indent 4 }}

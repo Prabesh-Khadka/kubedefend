@@ -1,0 +1,12 @@
+# This is a template policy; actual quarantine policies are created dynamically by the controller.
+# This file is kept for reference; you may apply it manually if needed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: quarantine-template
+  namespace: kubedefend
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
