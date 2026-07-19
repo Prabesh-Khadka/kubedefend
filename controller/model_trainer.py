@@ -20,10 +20,10 @@ def train_model(json_log_path: str, output_path: str = 'model.pkl'):
             event = json.loads(line.strip())
             feat = FeatureExtractor.extract(event)
             features.append(feat)
-    
+
     X = np.array(features)
     print(f"Loaded {len(X)} events, feature dimension {X.shape[1]}")
-    
+
     # Train Isolation Forest
     model = IsolationForest(
         n_estimators=100,
@@ -32,7 +32,7 @@ def train_model(json_log_path: str, output_path: str = 'model.pkl'):
         verbose=1
     )
     model.fit(X)
-    
+
     # Save model
     with open(output_path, 'wb') as f:
         pickle.dump(model, f)

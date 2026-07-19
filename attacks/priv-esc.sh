@@ -1,3 +1,6 @@
 #!/bin/bash
-# Simulate sudo attempt
-kubectl run test-sudo --image=ubuntu --restart=Never --rm -it -- sudo whoami
+echo "=== Running Privilege Escalation Attack ==="
+kubectl run test-sudo --image=ubuntu --restart=Never --rm -it -- /bin/bash -c "
+  sudo whoami 2>/dev/null || echo 'sudo not available'
+  sleep 20
+"
